@@ -456,14 +456,19 @@ async function openDetails(kind, id) {
     const it = norm(d, kind);
     // Немає українського опису: беремо англійський.
     if (!it.overview) { try { it.overview = (await tmdb(`/${kind}/${id}`, { language: "en-US" })).overview; } catch {} }
-    let trailer = pickTrailer(d.videos?.results);
-    // У сериалов трейлеры часто привязаны к сезону: ищем в последнем сезоне.
-    if (!trailer && kind === "tv" && d.number_of_seasons) {
+    let videos = d.videos?.results || [];
+    // У серіалів трейлери часто прив'язані до сезону (і українські теж): додаємо відео останнього сезону.
+    if (kind === "tv" && d.number_of_seasons && !videos.some(v => v.iso_639_1 === "uk" && v.site === "YouTube")) {
       try {
         const sv = await tmdb(`/tv/${id}/season/${d.number_of_seasons}/videos`, { include_video_language: "uk,ru,en" });
-        trailer = pickTrailer(sv.results);
+        videos = (sv.results || []).concat(videos);
       } catch {}
     }
+    const trailer = pickTrailer(videos);
+    // Якщо в TMDB немає українського трейлера, пропонуємо пошук на YouTube.
+    const ukSearch = (!trailer || trailer.iso_639_1 !== "uk")
+      ? "https://www.youtube.com/results?search_query=" + encodeURIComponent(`${it.title} ${kind === "tv" ? "серіал" : ""} трейлер українською`.replace(/\s+/g, " "))
+      : "";
     const isFav = S.favs.some(f => f.kind === kind && f.id === id);
     const next = d.next_episode_to_air?.air_date;
     const facts = [
@@ -488,6 +493,7 @@ async function openDetails(kind, id) {
           <button class="btn ${isFav ? "ghost" : ""}" id="favBtn">${isFav ? "✓ В обраному" : "🔔 Нагадати про вихід"}</button>
           ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener">▶ В YouTube</a>` : ""}
         </div>
+        ${ukSearch ? `<a class="btn ghost" style="display:block;text-align:center;text-decoration:none;margin:-4px 0 12px" href="${ukSearch}" target="_blank" rel="noopener">🇺🇦 Знайти український трейлер на YouTube</a>` : ""}
         <p>${esc(it.overview) || "<span style='color:var(--muted)'>Опису поки немає.</span>"}</p>
         <a href="https://www.themoviedb.org/${kind}/${id}" target="_blank" rel="noopener" style="color:var(--muted);font-size:13px">Відкрити на TMDB</a>
       </div>`;
