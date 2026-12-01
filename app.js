@@ -1,5 +1,5 @@
 "use strict";
-/* Премьеры — PWA-напоминалка о новых фильмах и сериалах (данные TMDB). */
+/* Прем'єри — PWA-нагадувалка про нові фільми та серіали (дані TMDB). */
 
 const API = "https://api.themoviedb.org/3";
 const IMG = "https://image.tmdb.org/t/p/";
@@ -25,23 +25,23 @@ const S = {
 };
 // Жанры TMDB: у фильмов и сериалов разные id, поэтому храним оба набора.
 const GENRES = [
-  { k: "action", n: "Боевик", m: [28], t: [10759] },
-  { k: "adventure", n: "Приключения", m: [12], t: [10759] },
-  { k: "comedy", n: "Комедия", m: [35], t: [35] },
+  { k: "action", n: "Бойовик", m: [28], t: [10759] },
+  { k: "adventure", n: "Пригоди", m: [12], t: [10759] },
+  { k: "comedy", n: "Комедія", m: [35], t: [35] },
   { k: "drama", n: "Драма", m: [18], t: [18] },
   // У сериалов в TMDB нет жанров «Триллер» и «Ужасы», поэтому сериалы ищем по ключевым словам (kw).
-  { k: "thriller", n: "Триллер", m: [53], t: [], kw: ["thriller", "psychological thriller", "crime thriller", "political thriller", "conspiracy thriller", "suspense"] },
-  { k: "horror", n: "Ужасы", m: [27], t: [], kw: ["horror", "supernatural horror", "psychological horror", "folk horror", "body horror", "slasher", "survival horror"] },
+  { k: "thriller", n: "Трилер", m: [53], t: [], kw: ["thriller", "psychological thriller", "crime thriller", "political thriller", "conspiracy thriller", "suspense"] },
+  { k: "horror", n: "Жахи", m: [27], t: [], kw: ["horror", "supernatural horror", "psychological horror", "folk horror", "body horror", "slasher", "survival horror"] },
   { k: "scifi", n: "Фантастика", m: [878], t: [10765] },
-  { k: "fantasy", n: "Фэнтези", m: [14], t: [10765] },
-  { k: "crime", n: "Криминал", m: [80], t: [80] },
+  { k: "fantasy", n: "Фентезі", m: [14], t: [10765] },
+  { k: "crime", n: "Кримінал", m: [80], t: [80] },
   { k: "mystery", n: "Детектив", m: [9648], t: [9648] },
   { k: "romance", n: "Мелодрама", m: [10749], t: [] },
-  { k: "animation", n: "Мультфильм", m: [16], t: [16] },
-  { k: "family", n: "Семейный", m: [10751], t: [10751] },
-  { k: "war", n: "Военный", m: [10752], t: [10768] },
-  { k: "history", n: "Исторический", m: [36], t: [] },
-  { k: "documentary", n: "Документальный", m: [99], t: [99] },
+  { k: "animation", n: "Мультфільм", m: [16], t: [16] },
+  { k: "family", n: "Сімейний", m: [10751], t: [10751] },
+  { k: "war", n: "Військовий", m: [10752], t: [10768] },
+  { k: "history", n: "Історичний", m: [36], t: [] },
+  { k: "documentary", n: "Документальний", m: [99], t: [99] },
   { k: "western", n: "Вестерн", m: [37], t: [37] },
 ];
 // Набор запросов к /discover для выбранных жанров: по жанрам и (для сериалов) по ключевым словам.
@@ -82,7 +82,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iso = d => d.toISOString().slice(0, 10);
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
-const fmtDate = s => s ? new Date(s + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "дата неизвестна";
+const fmtDate = s => s ? new Date(s + "T00:00:00").toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" }) : "дата невідома";
 
 function toast(msg, ms = 2500) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
@@ -95,7 +95,7 @@ async function tmdb(path, params = {}) {
   const u = new URL(API + path);
   const headers = {};
   if (S.key.startsWith("eyJ")) headers.Authorization = "Bearer " + S.key; else u.searchParams.set("api_key", S.key);
-  u.searchParams.set("language", "ru-RU");
+  u.searchParams.set("language", "uk-UA");
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, v);
   const r = await fetch(u, { headers });
   if (r.status === 401) throw new Error("BAD_KEY");
@@ -182,8 +182,8 @@ async function newSeasons(from, to, withRating, skipIds) {
 }
 const itemKey = it => it.kind + it.id + (it.season ? "s" + it.season : "");
 
-const MONTHS_IN = ["январе", "феврале", "марте", "апреле", "мае", "июне", "июле", "августе", "сентябре", "октябре", "ноябре", "декабре"];
-const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+const MONTHS_IN = ["січні", "лютому", "березні", "квітні", "травні", "червні", "липні", "серпні", "вересні", "жовтні", "листопаді", "грудні"];
+const MONTHS = ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"];
 // Диапазон дат для экрана «Новинки» по выбранному периоду.
 function periodRange() {
   const p = S.period;
@@ -195,8 +195,8 @@ function periodRange() {
 }
 function periodLabel() {
   const p = S.period;
-  if (p.mode === "range" && p.from && p.to) { const [a, b] = periodRange(); return `с ${fmtDate(a)} по ${fmtDate(b)}`; }
-  const [y, m] = (p.ym || curYM()).split("-"); return `в ${MONTHS_IN[+m - 1]} ${y}`;
+  if (p.mode === "range" && p.from && p.to) { const [a, b] = periodRange(); return `з ${fmtDate(a)} по ${fmtDate(b)}`; }
+  const [y, m] = (p.ym || curYM()).split("-"); return `у ${MONTHS_IN[+m - 1]} ${y}`;
 }
 
 async function freshReleases(range) {
@@ -215,19 +215,19 @@ function card(it, opts = {}) {
     <div class="meta"><div class="t">${esc(it.title)}</div>${it.season ? `<div class="season">Сезон ${it.season}</div>` : ""}<div class="d">${opts.sub ?? fmtDate(it.date)}</div></div></div>`;
 }
 function grid(items, opts) { return `<div class="grid">${items.map(i => card(i, typeof opts === "function" ? opts(i) : opts)).join("")}</div>`; }
-const spinner = () => `<div class="spin">Загрузка…</div>`;
+const spinner = () => `<div class="spin">Завантаження…</div>`;
 
 function errorView(e) {
-  if (e.message === "NO_KEY") return `<div class="empty"><b>Нужен ключ TMDB</b><br><br>Откройте «Настройки» и вставьте бесплатный ключ API с themoviedb.org.<br><br><button class="btn" onclick="go('settings')">Открыть настройки</button></div>`;
-  if (e.message === "BAD_KEY") return `<div class="empty"><b>Ключ TMDB не подошёл</b><br><br>Проверьте его в «Настройках».</div>`;
-  return `<div class="empty"><b>Не удалось загрузить данные</b><br><br>${esc(e.message)}<br>Проверьте интернет. Если TMDB не открывается у вашего провайдера, может понадобиться VPN.</div>`;
+  if (e.message === "NO_KEY") return `<div class="empty"><b>Потрібен ключ TMDB</b><br><br>Відкрийте «Налаштування» і вставте безкоштовний ключ API з themoviedb.org.<br><br><button class="btn" onclick="go('settings')">Відкрити налаштування</button></div>`;
+  if (e.message === "BAD_KEY") return `<div class="empty"><b>Ключ TMDB не підійшов</b><br><br>Перевірте його в «Налаштуваннях».</div>`;
+  return `<div class="empty"><b>Не вдалося завантажити дані</b><br><br>${esc(e.message)}<br>Перевірте інтернет. Якщо TMDB не відкривається у вашого провайдера, може знадобитися VPN.</div>`;
 }
 
 // ---------- фильтр по датам ----------
 // Переключатель сезонов для сериалов.
 function seasonSeg() {
   const b = (k, t) => `<button data-ss="${k}" class="${S.seasons === k ? "on" : ""}">${t}</button>`;
-  return `<div class="seg">${b("all", "Все сезоны")}${b("new", "🆕 Новые сериалы")}${b("cont", "Продолжения (2+ сезон)")}</div>`;
+  return `<div class="seg">${b("all", "Усі сезони")}${b("new", "🆕 Нові серіали")}${b("cont", "Продовження (2+ сезон)")}</div>`;
 }
 function periodBar(withKinds = true) {
   const p = S.period, now = new Date();
@@ -241,8 +241,8 @@ function periodBar(withKinds = true) {
       <select id="pmYear">${years.map(y => `<option ${+cy === y ? "selected" : ""}>${y}</option>`).join("")}</select></div>`;
   if (p.mode === "range") extra = `<div class="row" style="margin-bottom:12px">
       <input type="date" id="pmFrom" value="${p.from || iso(addDays(-30))}"><span style="color:var(--muted)">–</span><input type="date" id="pmTo" value="${p.to || iso(new Date())}"></div>`;
-  return `<div class="seg">${btn("month", "📅 Месяц")}${btn("range", "Период")}</div>${extra}
-    ${withKinds ? `<div class="seg">${kbtn("all", "Всё")}${kbtn("movie", "🎬 Фильмы")}${kbtn("tv", "📺 Сериалы")}</div>` + (S.kinds !== "movie" ? seasonSeg() : "") : ""}`;
+  return `<div class="seg">${btn("month", "📅 Місяць")}${btn("range", "Період")}</div>${extra}
+    ${withKinds ? `<div class="seg">${kbtn("all", "Усе")}${kbtn("movie", "🎬 Фільми")}${kbtn("tv", "📺 Серіали")}</div>` + (S.kinds !== "movie" ? seasonSeg() : "") : ""}`;
 }
 // Обработчики фильтра периода повешены на весь экран один раз (делегирование),
 // поэтому продолжают работать после любой перерисовки.
@@ -277,7 +277,7 @@ function onPeriodChange(e) {
 const views = {
   async new(v) {
     $("#title").textContent = "Новинки";
-    $("#sub").textContent = `Вышли ${periodLabel()} · оценка от ${S.rating}` + (S.genres.length ? ` · ${genreNames()}` : "");
+    $("#sub").textContent = `Вийшли ${periodLabel()} · оцінка від ${S.rating}` + (S.genres.length ? ` · ${genreNames()}` : "");
     const bar = periodBar();
     v.innerHTML = installHint() + bar + spinner();
     const seq = S.seq;
@@ -294,37 +294,37 @@ const views = {
     setBadge(0);
     v.innerHTML = installHint() + bar + (items.length
       ? grid(items, i => ({ isNew: freshIds.has(itemKey(i)) }))
-      : `<div class="empty">Не нашлось ничего, что вышло ${periodLabel()}, с оценкой от <b>${S.rating}</b>${S.genres.length ? ` в жанрах: ${genreNames()}` : ""}.<br><br>Попробуйте понизить порог или выбрать другие жанры в настройках.</div>`);
+      : `<div class="empty">Нічого не знайшлося, що вийшло ${periodLabel()}, з оцінкою від <b>${S.rating}</b>${S.genres.length ? ` у жанрах: ${genreNames()}` : ""}.<br><br>Спробуйте знизити поріг або вибрати інші жанри в налаштуваннях.</div>`);
   },
 
   async soon(v) {
-    $("#title").textContent = "Скоро выйдет";
-    $("#sub").textContent = "Ближайшие 2 месяца" + (S.genres.length ? ` · ${genreNames()}` : " · добавьте в избранное, чтобы получить напоминание");
-    const seg = `<div class="seg"><button data-sk="movie" class="${S.soonKind === "movie" ? "on" : ""}">🎬 Фильмы</button><button data-sk="tv" class="${S.soonKind === "tv" ? "on" : ""}">📺 Сериалы</button></div>`;
+    $("#title").textContent = "Незабаром вийде";
+    $("#sub").textContent = "Найближчі 2 місяці" + (S.genres.length ? ` · ${genreNames()}` : " · додайте в обране, щоб отримати нагадування");
+    const seg = `<div class="seg"><button data-sk="movie" class="${S.soonKind === "movie" ? "on" : ""}">🎬 Фільми</button><button data-sk="tv" class="${S.soonKind === "tv" ? "on" : ""}">📺 Серіали</button></div>`;
     const segAll = seg + (S.soonKind === "tv" ? seasonSeg() : "");
     v.innerHTML = segAll + spinner();
     const seq = S.seq;
     const items = await discover(S.soonKind, iso(addDays(1)), iso(addDays(60)), false, 3);
     if (isStale(seq)) return;
     items.sort((a, b) => a.date.localeCompare(b.date));
-    v.innerHTML = segAll + (items.length ? grid(items, {}) : `<div class="empty">Ничего не найдено.</div>`);
+    v.innerHTML = segAll + (items.length ? grid(items, {}) : `<div class="empty">Нічого не знайдено.</div>`);
   },
 
   async search(v) {
-    $("#title").textContent = "Поиск";
-    $("#sub").textContent = "Фильмы и сериалы";
-    v.innerHTML = `<input type="search" id="q" placeholder="Название фильма или сериала" autocomplete="off"><div id="res" style="margin-top:12px"></div>`;
+    $("#title").textContent = "Пошук";
+    $("#sub").textContent = "Фільми та серіали";
+    v.innerHTML = `<input type="search" id="q" placeholder="Назва фільму або серіалу" autocomplete="off"><div id="res" style="margin-top:12px"></div>`;
     const q = $("#q"), res = $("#res");
     q.value = S.lastQuery || "";
     let t;
     const run = async () => {
       const text = q.value.trim(); S.lastQuery = text;
-      if (text.length < 2) { res.innerHTML = `<div class="empty">Начните вводить название.</div>`; return; }
+      if (text.length < 2) { res.innerHTML = `<div class="empty">Почніть вводити назву.</div>`; return; }
       res.innerHTML = spinner();
       try {
         const d = await tmdb("/search/multi", { query: text, include_adult: "false" });
         const items = d.results.filter(x => x.media_type === "movie" || x.media_type === "tv").map(x => norm(x)).filter(allowed);
-        res.innerHTML = items.length ? grid(items, {}) : `<div class="empty">Ничего не нашлось.</div>`;
+        res.innerHTML = items.length ? grid(items, {}) : `<div class="empty">Нічого не знайшлося.</div>`;
       } catch (e) { res.innerHTML = errorView(e); }
     };
     q.oninput = () => { clearTimeout(t); t = setTimeout(run, 350); };
@@ -332,74 +332,74 @@ const views = {
   },
 
   async fav(v) {
-    $("#title").textContent = "Избранное";
-    $("#sub").textContent = "Напомню, когда выйдет фильм или новая серия";
+    $("#title").textContent = "Обране";
+    $("#sub").textContent = "Нагадаю, коли вийде фільм або нова серія";
     if (!S.favs.length) {
-      v.innerHTML = `<div class="empty">Здесь пока пусто.<br><br>Откройте любой фильм или сериал и нажмите <b>«Напомнить о выходе»</b>.</div>`;
+      v.innerHTML = `<div class="empty">Тут поки порожньо.<br><br>Відкрийте будь-який фільм або серіал і натисніть <b>«Нагадати про вихід»</b>.</div>`;
       return;
     }
     const today = iso(new Date());
     const upcoming = S.favs.filter(f => f.date && f.date > today).sort((a, b) => a.date.localeCompare(b.date));
     const released = S.favs.filter(f => !(f.date && f.date > today));
-    const sub = f => f.next ? `Следующая серия: ${fmtDate(f.next)}` : (f.date > today ? `Выйдет ${fmtDate(f.date)}` : fmtDate(f.date));
+    const sub = f => f.next ? `Наступна серія: ${fmtDate(f.next)}` : (f.date > today ? `Вийде ${fmtDate(f.date)}` : fmtDate(f.date));
     v.innerHTML =
-      (upcoming.length ? `<div class="section-h">Ждём</div>` + grid(upcoming, f => ({ sub: sub(f) })) : "") +
-      (released.length ? `<div class="section-h">Уже вышло</div>` + grid(released, f => ({ sub: sub(f) })) : "");
+      (upcoming.length ? `<div class="section-h">Чекаємо</div>` + grid(upcoming, f => ({ sub: sub(f) })) : "") +
+      (released.length ? `<div class="section-h">Уже вийшло</div>` + grid(released, f => ({ sub: sub(f) })) : "");
   },
 
   async settings(v) {
-    $("#title").textContent = "Настройки";
+    $("#title").textContent = "Налаштування";
     $("#sub").textContent = "";
     const perm = "Notification" in window ? Notification.permission : "unsupported";
     v.innerHTML = `
       <div class="field">
-        <label>Минимальная оценка</label>
+        <label>Мінімальна оцінка</label>
         <div class="big" id="rv">${S.rating.toFixed(1)}</div>
         <input type="range" id="rating" min="5" max="9.5" step="0.1" value="${S.rating}">
-        <div class="hint">Показываю и напоминаю только о новинках с оценкой TMDB не ниже этой.</div>
+        <div class="hint">Показую та нагадую лише про новинки з оцінкою TMDB не нижче за цю.</div>
       </div>
       <div class="field">
-        <label>Что показывать</label>
+        <label>Що показувати</label>
         <div class="seg" id="kinds">
-          <button data-k="all">Всё</button><button data-k="movie">🎬 Фильмы</button><button data-k="tv">📺 Сериалы</button>
+          <button data-k="all">Усе</button><button data-k="movie">🎬 Фільми</button><button data-k="tv">📺 Серіали</button>
         </div>
       </div>
       <div class="field">
-        <label>Жанры</label>
+        <label>Жанри</label>
         <div class="chips" id="genres" style="display:flex;flex-wrap:wrap;gap:6px">${GENRES.map(g => `<button class="gchip" data-g="${g.k}">${g.n}</button>`).join("")}</div>
-        <div class="hint">Отметьте жанры, которые вам интересны. Если ничего не отмечено, показываю все жанры. <a href="#" id="gclear">Сбросить</a></div>
+        <div class="hint">Позначте жанри, які вас цікавлять. Якщо нічого не позначено, показую всі жанри. <a href="#" id="gclear">Скинути</a></div>
       </div>
       <div class="field">
-        <label>Сезоны сериалов</label>
+        <label>Сезони серіалів</label>
         ${seasonSeg()}
-        <div class="hint">«Новые сериалы» — только премьеры (1-й сезон). «Продолжения» — только 2-й, 3-й и следующие сезоны уже идущих сериалов. На фильмы не влияет.</div>
+        <div class="hint">«Нові серіали» — лише прем'єри (1-й сезон). «Продовження» — лише 2-й, 3-й і наступні сезони серіалів, що вже йдуть. На фільми не впливає.</div>
       </div>
       <div class="field">
-        <label>Период для «Новинок»</label>
+        <label>Період для «Новинок»</label>
         ${periodBar(false)}
-        <div class="hint">По умолчанию — текущий месяц. «Месяц» — всё, что вышло в выбранном месяце. «Период» — свои даты «с» и «по», например с 1 января по 1 февраля.</div>
+        <div class="hint">За замовчуванням — поточний місяць. «Місяць» — усе, що вийшло у вибраному місяці. «Період» — власні дати «з» і «по», наприклад з 1 січня по 1 лютого.</div>
       </div>
       <div class="field">
-        <label>Минимум голосов</label>
+        <label>Мінімум голосів</label>
         <select id="minVotes">${[5, 20, 50, 100, 300].map(d => `<option value="${d}" ${d === S.minVotes ? "selected" : ""}>${d}</option>`).join("")}</select>
-        <div class="hint">У свежих релизов мало оценок. Этот фильтр отсекает случайные «10 из 10» от пары зрителей.</div>
+        <div class="hint">У свіжих релізів мало оцінок. Цей фільтр відсікає випадкові «10 з 10» від кількох глядачів.</div>
       </div>
       <div class="field">
-        <label>Уведомления</label>
-        <button class="btn ${S.notify && perm === "granted" ? "ghost" : ""}" id="notif">${S.notify && perm === "granted" ? "Включены ✓" : "Включить уведомления"}</button>
-        <div class="hint">Приложение проверяет новинки при каждом открытии и раз в 30 минут, пока оно открыто. ${perm === "unsupported" ? "<br><b>На этом устройстве уведомления недоступны.</b> На iPhone сначала добавьте приложение на экран «Домой»." : ""}</div>
+        <label>Сповіщення</label>
+        <button class="btn ${S.notify && perm === "granted" ? "ghost" : ""}" id="notif">${S.notify && perm === "granted" ? "Увімкнено ✓" : "Увімкнути сповіщення"}</button>
+        <div class="hint">Застосунок перевіряє новинки під час кожного відкриття і раз на 30 хвилин, поки він відкритий. ${perm === "unsupported" ? "<br><b>На цьому пристрої сповіщення недоступні.</b> На iPhone спершу додайте застосунок на екран «Додому»." : ""}</div>
       </div>
       <div class="field">
         <label>Ключ TMDB API</label>
-        <input type="text" id="key" placeholder="Вставьте ключ" value="${esc(S.key)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <div class="hint">Бесплатно: зарегистрируйтесь на <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>, затем <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Настройки → API</a>. Подходит «API Key» или «API Read Access Token». Ключ хранится только на этом устройстве.</div>
-        <div class="row" style="margin-top:10px"><button class="btn" id="saveKey">Сохранить ключ</button></div>
+        <input type="text" id="key" placeholder="Вставте ключ" value="${esc(S.key)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="hint">Безкоштовно: зареєструйтеся на <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a>, потім <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Settings → API</a>. Підходить «API Key» або «API Read Access Token». Ключ зберігається лише на цьому пристрої.</div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="saveKey">Зберегти ключ</button></div>
       </div>
-      <div class="hint" style="color:var(--muted);font-size:12px;text-align:center;margin:20px 0">Данные о фильмах: TMDB. Этот продукт использует API TMDB, но не одобрен и не сертифицирован TMDB.</div>`;
+      <div class="hint" style="color:var(--muted);font-size:12px;text-align:center;margin:20px 0">Дані про фільми: TMDB. Цей продукт використовує API TMDB, але не схвалений і не сертифікований TMDB.</div>`;
 
     const r = $("#rating");
     r.oninput = () => { $("#rv").textContent = (+r.value).toFixed(1); };
-    r.onchange = () => { S.rating = +r.value; save("rating"); toast(`Порог: ${S.rating.toFixed(1)}`); };
+    r.onchange = () => { S.rating = +r.value; save("rating"); toast(`Поріг: ${S.rating.toFixed(1)}`); };
     const kb = v.querySelectorAll("[data-k]");
     const mark = () => kb.forEach(b => b.classList.toggle("on", b.dataset.k === S.kinds));
     mark();
@@ -412,17 +412,17 @@ const views = {
       S.genres = S.genres.includes(k) ? S.genres.filter(x => x !== k) : [...S.genres, k];
       save("genres"); gmark();
     });
-    $("#gclear").onclick = e => { e.preventDefault(); S.genres = []; save("genres"); gmark(); toast("Показываю все жанры"); };
+    $("#gclear").onclick = e => { e.preventDefault(); S.genres = []; save("genres"); gmark(); toast("Показую всі жанри"); };
     $("#minVotes").onchange = e => { S.minVotes = +e.target.value; save("minVotes"); };
     $("#saveKey").onclick = async () => {
       S.key = $("#key").value.trim(); save("key");
-      try { await tmdb("/configuration"); toast("Ключ работает ✓"); } catch (e) { toast(e.message === "BAD_KEY" ? "Ключ не подошёл" : "Не удалось проверить ключ: " + e.message, 4000); }
+      try { await tmdb("/configuration"); toast("Ключ працює ✓"); } catch (e) { toast(e.message === "BAD_KEY" ? "Ключ не підійшов" : "Не вдалося перевірити ключ: " + e.message, 4000); }
     };
     $("#notif").onclick = async () => {
-      if (!("Notification" in window)) { toast("Уведомления не поддерживаются на этом устройстве"); return; }
+      if (!("Notification" in window)) { toast("Сповіщення не підтримуються на цьому пристрої"); return; }
       const p = await Notification.requestPermission();
       S.notify = p === "granted"; save("notify");
-      toast(S.notify ? "Уведомления включены" : "Уведомления запрещены в настройках браузера");
+      toast(S.notify ? "Сповіщення увімкнено" : "Сповіщення заборонені в налаштуваннях браузера");
       render();
     };
   },
@@ -432,12 +432,12 @@ function installHint() {
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (standalone || LS.get("hideInstall", false)) return "";
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  return `<div class="install">📲 <b>Установите как приложение:</b> ${ios ? "в Safari нажмите «Поделиться» → «На экран „Домой“»" : "в меню браузера выберите «Установить приложение» или «Добавить на главный экран»"}.
-    <a href="#" style="color:var(--muted);float:right" onclick="localStorage.setItem('pr_hideInstall','true');this.parentNode.remove();return false">скрыть</a></div>`;
+  return `<div class="install">📲 <b>Встановіть як застосунок:</b> ${ios ? "у Safari натисніть «Поділитися» → «На екран „Додому“»" : "у меню браузера виберіть «Встановити застосунок» або «Додати на головний екран»"}.
+    <a href="#" style="color:var(--muted);float:right" onclick="localStorage.setItem('pr_hideInstall','true');this.parentNode.remove();return false">сховати</a></div>`;
 }
 
 // ---------- карточка фильма ----------
-const TRAILER_LANG = { uk: "на украинском", ru: "на русском", en: "на английском" };
+const TRAILER_LANG = { uk: "українською", ru: "російською", en: "англійською" };
 // Трейлер: сначала украинский, потом русский, потом английский; трейлер важнее тизера.
 function pickTrailer(videos) {
   const yt = (videos || []).filter(v => v.site === "YouTube" && v.key);
@@ -454,6 +454,8 @@ async function openDetails(kind, id) {
   try {
     const d = await tmdb(`/${kind}/${id}`, { append_to_response: "videos", include_video_language: "uk,ru,en" });
     const it = norm(d, kind);
+    // Немає українського опису: беремо англійський.
+    if (!it.overview) { try { it.overview = (await tmdb(`/${kind}/${id}`, { language: "en-US" })).overview; } catch {} }
     let trailer = pickTrailer(d.videos?.results);
     // У сериалов трейлеры часто привязаны к сезону: ищем в последнем сезоне.
     if (!trailer && kind === "tv" && d.number_of_seasons) {
@@ -465,9 +467,9 @@ async function openDetails(kind, id) {
     const isFav = S.favs.some(f => f.kind === kind && f.id === id);
     const next = d.next_episode_to_air?.air_date;
     const facts = [
-      kind === "tv" ? "Сериал" : "Фильм",
+      kind === "tv" ? "Серіал" : "Фільм",
       fmtDate(it.date),
-      d.runtime ? `${d.runtime} мин` : "",
+      d.runtime ? `${d.runtime} хв` : "",
       kind === "tv" && d.number_of_seasons ? `${d.number_of_seasons} сез.` : "",
     ].filter(Boolean).join(" · ");
     body.innerHTML = `
@@ -479,22 +481,22 @@ async function openDetails(kind, id) {
         ${trailer ? `<div class="facts">▶ Трейлер ${TRAILER_LANG[trailer.iso_639_1] || ""}</div>` : ""}
         <h2>${esc(it.title)}</h2>
         <div class="facts">${facts}</div>
-        ${it.vote ? `<div><b style="color:${it.vote >= S.rating ? "var(--good)" : "var(--text)"}">★ ${it.vote.toFixed(1)}</b> <span style="color:var(--muted)">(${it.votes} голосов)</span></div>` : `<div style="color:var(--muted)">Оценок пока нет</div>`}
-        ${next ? `<div style="margin-top:6px">📅 Следующая серия: <b>${fmtDate(next)}</b></div>` : ""}
+        ${it.vote ? `<div><b style="color:${it.vote >= S.rating ? "var(--good)" : "var(--text)"}">★ ${it.vote.toFixed(1)}</b> <span style="color:var(--muted)">(${it.votes} голосів)</span></div>` : `<div style="color:var(--muted)">Оцінок поки немає</div>`}
+        ${next ? `<div style="margin-top:6px">📅 Наступна серія: <b>${fmtDate(next)}</b></div>` : ""}
         <div class="chips">${(d.genres || []).map(g => `<span class="chip">${esc(g.name)}</span>`).join("")}</div>
         <div class="actions">
-          <button class="btn ${isFav ? "ghost" : ""}" id="favBtn">${isFav ? "✓ В избранном" : "🔔 Напомнить о выходе"}</button>
+          <button class="btn ${isFav ? "ghost" : ""}" id="favBtn">${isFav ? "✓ В обраному" : "🔔 Нагадати про вихід"}</button>
           ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener">▶ В YouTube</a>` : ""}
         </div>
-        <p>${esc(it.overview) || "<span style='color:var(--muted)'>Описания пока нет.</span>"}</p>
-        <a href="https://www.themoviedb.org/${kind}/${id}" target="_blank" rel="noopener" style="color:var(--muted);font-size:13px">Открыть на TMDB</a>
+        <p>${esc(it.overview) || "<span style='color:var(--muted)'>Опису поки немає.</span>"}</p>
+        <a href="https://www.themoviedb.org/${kind}/${id}" target="_blank" rel="noopener" style="color:var(--muted);font-size:13px">Відкрити на TMDB</a>
       </div>`;
     $("#favBtn").onclick = () => {
       const i = S.favs.findIndex(f => f.kind === kind && f.id === id);
-      if (i >= 0) { S.favs.splice(i, 1); toast("Удалено из избранного"); }
+      if (i >= 0) { S.favs.splice(i, 1); toast("Видалено з обраного"); }
       else {
         S.favs.push({ kind, id, title: it.title, poster: it.poster, date: it.date, vote: it.vote, next, lastEp: d.last_episode_to_air?.air_date || "", notified: it.date && it.date <= iso(new Date()) });
-        toast(kind === "tv" ? "Напомню о новых сериях" : "Напомню, когда выйдет");
+        toast(kind === "tv" ? "Нагадаю про нові серії" : "Нагадаю, коли вийде");
       }
       save("favs"); openDetails(kind, id); if (S.tab === "fav") render();
     };
@@ -524,7 +526,7 @@ async function backgroundCheck() {
     if (S.tab !== "new") setBadge(unseen.length);
     if (unseen.length) {
       const top = unseen.slice(0, 3).map(i => `${i.title}${i.season ? ` (сезон ${i.season})` : ""} ★${i.vote.toFixed(1)}`).join(", ");
-      notify(`Новинок с оценкой от ${S.rating}: ${unseen.length}`, top, "fresh");
+      notify(`Новинок з оцінкою від ${S.rating}: ${unseen.length}`, top, "fresh");
     }
   } catch {}
   // 2) избранное: вышел фильм или новая серия
@@ -532,14 +534,14 @@ async function backgroundCheck() {
   for (const f of S.favs) {
     try {
       if (f.kind === "movie" && !f.notified && f.date && f.date <= today) {
-        notify("Вышел фильм из избранного", f.title, "fav" + f.id); f.notified = true; changed = true;
+        notify("Вийшов фільм з обраного", f.title, "fav" + f.id); f.notified = true; changed = true;
       }
       if (f.kind === "tv") {
         const d = await tmdb(`/tv/${f.id}`);
         const last = d.last_episode_to_air?.air_date || "";
         if (last && last > (f.lastEp || "") && last <= today) {
           const ep = d.last_episode_to_air;
-          notify(`Новая серия: ${f.title}`, `Сезон ${ep.season_number}, серия ${ep.episode_number}`, "tv" + f.id);
+          notify(`Нова серія: ${f.title}`, `Сезон ${ep.season_number}, серія ${ep.episode_number}`, "tv" + f.id);
           f.lastEp = last; changed = true;
         }
         const nxt = d.next_episode_to_air?.air_date || null;

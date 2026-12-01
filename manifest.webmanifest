@@ -1,7 +1,7 @@
 {
-  "name": "Премьеры: новые фильмы и сериалы",
-  "short_name": "Премьеры",
-  "lang": "ru",
+  "name": "Прем'єри: нові фільми та серіали",
+  "short_name": "Прем'єри",
+  "lang": "uk",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
